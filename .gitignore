@@ -68,3 +68,7 @@ build_vivado/
 
 # Local outputs of the Verilator four-feature runner (not committed evidence)
 results/gnn4/verilator_*
+
+# Python bytecode
+__pycache__/
+*.pyc
