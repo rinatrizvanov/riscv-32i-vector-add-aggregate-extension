@@ -35,7 +35,8 @@ jobs:
           python3 scripts/run_bench.py --out build/check/bench.csv
           python3 scripts/compare_bench.py build/check/bench.csv
       - name: Measurement audit (VCD re-derivation, cycle model, summaries, README table)
-        run: python3 scripts/audit_measurements.py
+        run: |
+          python3 scripts/audit_measurements.py || { head -c 3000 "$SIM_BUILD_DIR/audit/a.vcd"; exit 1; }
       - name: Recorded Vivado evidence is internally consistent
         run: |
           python3 scripts/analyze_vivado.py

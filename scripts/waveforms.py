@@ -45,7 +45,8 @@ def parse_vcd(path, wanted):
             elif tok[0] == "$upscope":
                 scope.pop()
             elif tok[0] == "$var":
-                name = ".".join(scope + [tok[4]])
+                # older Verilator releases (e.g. 5.020) wrap the hierarchy in a "TOP" scope
+                name = ".".join((scope[1:] if scope[:1] == ["TOP"] else scope) + [tok[4]])
                 if name in wanted:
                     ids.setdefault(tok[3], []).append(name)
             elif tok[0].startswith("#"):
