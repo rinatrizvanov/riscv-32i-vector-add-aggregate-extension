@@ -179,7 +179,7 @@ git history at all.
   committed IP (one fixed timing). C32/C64 and seeds 102–103 were run
   later; see "Final outcomes" (E9, E10).
 * Vivado (real-IP or OOC) runs of the merged `control_unit.sv` (after the
-  four-feature merge); only Verilator equivalence was checked (E11).
+  four-feature merge); only Verilator equivalence was checked (E11, E12).
 * A `SINGLE_PORT_BRAM=1` vs `=0` timing comparison (Vivado only).
 
 ## C32/C64 real-IP preparation (2026-12-08; run afterwards, see E9/E10)
@@ -252,3 +252,15 @@ Summary of the final evidence:
 * **Archived.** The pre-submission audit, checklist and report draft
   moved to `docs/archive/`.
 
+
+## Re-verification on `main` (2026-12-23)
+
+| # | question | setup | result | status |
+|---|---|---|---|---|
+| E12 | Does the actual merge on `main` behave like the trial merge (E11), and does the four-feature design give the same results in Verilator as in XSim? | Fresh clone of `main` at `6c1c005` (merge of PR #3); macOS, Verilator 5.054, RISC-V binutils | Baseline SHA-256 and git blobs OK. 660/660 regression runs pass. 1,980 benchmark runs pass, 0 cache-model mismatches, and every row equals `results/bench.csv` apart from the commit column. Measurement audit ALL PASS. `analyze_vivado.py` ALL CONSISTENT. Stub pre-check of the 81 c3264/full1024 cases consistent. Four-feature `run_gnn4.py --set all`: 597/597 pass, and `check_gnn4_vs_xsim.py` finds cycles and all counters identical to `results/gnn4/xsim_all.csv` in every case | confirmed in simulation. Still **not** re-measured in Vivado: the single-feature Vivado results (E7–E10, E8) apply to blob `3c2d93b` |
+
+The same day, the measured single-feature snapshot was checked from a clean
+clone: a worktree at `3aeb40f` gives 660/660 and 1,980 benchmark rows
+identical apart from the commit column, and both Vivado input manifests
+(`vivado/cases/{c3264,full1024}.inputs.sha256`) verify. See
+`docs/REPRODUCING.md`.

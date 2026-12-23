@@ -10,5 +10,6 @@ drafted; they are not the current description of results.
 | `SUBMISSION_CHECKLIST.md` | Submission checklist (handout and proposal requirements, evidence status) |
 | `REPORT_DRAFT.md` | Report draft (sections 1-6) used to prepare the final report |
 
-Current documentation: `README.md`, `EXPERIMENT_LOG.md`, `docs/ISA_EXTENSION.md`,
-`docs/GNN4_EXTENSION.md`, `results/summary.md`, `results/vivado_summary.md`.
+Current documentation: `README.md`, `EXPERIMENT_LOG.md`, `docs/EVIDENCE.md`,
+`docs/REPRODUCING.md`, `docs/ISA_EXTENSION.md`, `docs/GNN4_EXTENSION.md`,
+`results/summary.md`, `results/vivado_summary.md`.

@@ -20,7 +20,11 @@ GNU `as` syntax: `.insn r 0x0B, 0, 0, x0, rs1, x0` and
 `.insn r 0x0B, 1, 0, rd, rs1, rs2` (see `sw/programs.py`).
 
 Any other custom-0 encoding is an **illegal instruction**: `funct7 != 0`,
-`funct3` not 000/001, or `cfgtab` with a nonzero `rd`/`rs2`. With
+`funct3` not 000/001, or `cfgtab` with a nonzero `rd`/`rs2`. (On the merged
+controller in `main`, `funct3` 010/011 are the four-feature `cfgout`/`redsum4`
+when the parameter `VECTOR_EN=1`. See `docs/GNN4_EXTENSION.md`. With the
+default `VECTOR_EN=0` they stay illegal, and this whole specification applies
+unchanged, as the regression suite checks.) With
 `REDSUM_EN=0`, every custom-0 word is illegal, exactly as in the original
 CPU. An illegal instruction follows the CPU's existing convention: `error`
 goes to 1 and the CPU halts.
