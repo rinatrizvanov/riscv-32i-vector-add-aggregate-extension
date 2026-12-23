@@ -65,3 +65,6 @@ build_vivado/
 
 # Imported Vivado evidence: raw logs and reports are kept on purpose
 !results/vivado/**
+
+# Local outputs of the Verilator four-feature runner (not committed evidence)
+results/gnn4/verilator_*

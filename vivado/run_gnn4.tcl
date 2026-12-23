@@ -1,6 +1,8 @@
 # Vivado 2025.1. First: python3 scripts/run_gnn4.py --export --set all
 # Then: vivado -mode batch -source vivado/run_gnn4.tcl -tclargs smoke
-# Modes: smoke/tests/bench/bench_full/all/synth. No existing project or result is overwritten.
+# Modes: smoke/tests/bench/bench_full/all/synth. Projects are created under build_vivado/gnn4.
+# NOTE: results/gnn4/xsim_<mode>.csv (and vivado_system.csv for synth) ARE overwritten:
+# run in a separate checkout to keep the committed results (see docs/REPRODUCING.md).
 set mode [expr {[llength $argv] ? [lindex $argv 0] : "smoke"}]
 if {$mode ni {smoke tests bench bench_full all synth}} {error "Unknown mode: $mode"}
 set root [file normalize [file dirname [info script]]/..]

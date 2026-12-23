@@ -34,6 +34,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--variants", default="orig,ext0,B,C16,C32,C64")
+    ap.add_argument("--out-dir", default=os.path.join(sim.ROOT, "results"),
+                    help="where tests.json and tests_summary.txt go (default: results/, the recorded copies)")
     a = ap.parse_args()
     variants = a.variants.split(",")
     work = os.path.join(sim.BUILD, "tests")
@@ -88,7 +90,7 @@ def main():
                 print(f"{'PASS' if ok else 'FAIL'} {t['name']:<32} {v:<5} {mname:<11} "
                       f"cyc={r.get('cycles')} err={r.get('error')} x10={r.get('x10', 0):#010x}"
                       + ("" if ok else f"  {r.get('tb_errors', r.get('raw'))}"))
-    out = os.path.join(sim.ROOT, "results")
+    out = a.out_dir
     os.makedirs(out, exist_ok=True)
     meta = {"commit": sim.git_rev(), "quick": a.quick, "variants": variants,
             "memory_model": "behavioral axi_lite_mem_model (NOT Vivado IP)"}
