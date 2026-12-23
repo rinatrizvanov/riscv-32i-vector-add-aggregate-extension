@@ -20,12 +20,19 @@ jobs:
       SIM_BUILD_DIR: ${{ github.workspace }}/build/sim
     steps:
       - uses: actions/checkout@v4
-      - name: Install Verilator, RISC-V binutils, matplotlib
+      - name: Install RISC-V binutils and matplotlib
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends verilator binutils-riscv64-unknown-elf python3-matplotlib
-          verilator --version
+          sudo apt-get install -y --no-install-recommends binutils-riscv64-unknown-elf python3-matplotlib
           ${RISCV_PREFIX}as --version | head -1
+      # Ubuntu 24.04's Verilator 5.020 rejects sim/gnn4_tb.sv (BLKANDNBLK error),
+      # so use Homebrew's current release, which is preinstalled on the runner.
+      - name: Install Verilator (Homebrew)
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install verilator
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+          verilator --version
       - name: Pinned original CPU checksums
         run: python3 scripts/verify_baseline.py
       - name: Single-feature regression (660 runs)

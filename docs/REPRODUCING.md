@@ -18,7 +18,7 @@ command below either writes to `build/` or runs in a throw-away worktree.
 
 | for | tools |
 | --- | --- |
-| everything open-source | Python 3.9 or newer, Verilator ≥ 5 (tested with 5.054 on macOS; CI uses the Ubuntu 24.04 package), a C++ compiler, `make` |
+| everything open-source | Python 3.9 or newer, a C++ compiler, `make`, and Verilator 5. Use a recent release: tested with 5.054 on macOS, and CI uses Homebrew's current release. Ubuntu 24.04's packaged 5.020 runs the single-feature flows but rejects the four-feature testbench `sim/gnn4_tb.sv` with a BLKANDNBLK error |
 | single-feature programs | RISC-V binutils: `brew install riscv64-elf-binutils` on macOS. On Debian/Ubuntu use `apt install binutils-riscv64-unknown-elf` and `export RISCV_PREFIX=riscv64-unknown-elf-` |
 | figures | matplotlib (only `scripts/analyze.py`, `scripts/analyze_vivado.py`, `scripts/waveforms.py`) |
 | Vivado flows | AMD Vivado 2025.1 (the recorded runs used 2025.1 on Linux; the runners refuse other versions where versions are compared) |
@@ -53,8 +53,8 @@ clone): 660/660 regression runs pass; the 1,980 benchmark rows are identical
 to the committed ones apart from the commit column; 597/597 four-feature cases
 pass with cycles and all counters equal to `results/gnn4/xsim_all.csv`;
 `audit_measurements.py` reports ALL PASS; `analyze_vivado.py` reports ALL
-CONSISTENT. CI runs the same checks on every push, on Ubuntu 24.04 with its
-packaged Verilator (`.github/workflows/ci.yml`). **Vivado does not run in
+CONSISTENT. CI runs the same checks on every push, on Ubuntu 24.04 with
+Homebrew's Verilator (`.github/workflows/ci.yml`). **Vivado does not run in
 CI**: the Vivado results are only re-checked there for internal consistency.
 
 Three scripts audit the committed evidence and then rewrite a summary file

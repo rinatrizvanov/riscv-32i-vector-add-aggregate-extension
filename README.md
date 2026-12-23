@@ -149,9 +149,10 @@ count and counter (`scripts/check_gnn4_vs_xsim.py`).
 
 ## Quick start (current `main`, no Vivado)
 
-Needs Verilator ≥ 5, a C++ compiler, RISC-V binutils
+Needs a recent Verilator 5 release (tested with 5.054; Ubuntu 24.04's 5.020
+rejects the four-feature testbench), a C++ compiler, RISC-V binutils
 (`brew install verilator riscv64-elf-binutils`; on Ubuntu
-`apt install verilator binutils-riscv64-unknown-elf` and
+`apt install binutils-riscv64-unknown-elf` and
 `export RISCV_PREFIX=riscv64-unknown-elf-`) and Python 3.
 
 ```sh
