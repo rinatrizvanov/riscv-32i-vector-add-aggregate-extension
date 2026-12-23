@@ -1,0 +1,55 @@
+# Open-source checks only. Vivado is not available here: none of the Vivado
+# flows (real-IP XSim, OOC implementation) run in CI. Their recorded results
+# are only re-checked for internal consistency.
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      RISCV_PREFIX: riscv64-unknown-elf-
+      SIM_BUILD_DIR: ${{ github.workspace }}/build/sim
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator, RISC-V binutils, matplotlib
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends verilator binutils-riscv64-unknown-elf python3-matplotlib
+          verilator --version
+          ${RISCV_PREFIX}as --version | head -1
+      - name: Pinned original CPU checksums
+        run: python3 scripts/verify_baseline.py
+      - name: Single-feature regression (660 runs)
+        run: python3 scripts/run_tests.py --out-dir build/check
+      - name: Single-feature benchmark (1,980 runs) equals the committed results/bench.csv
+        run: |
+          python3 scripts/run_bench.py --out build/check/bench.csv
+          python3 scripts/compare_bench.py build/check/bench.csv
+      - name: Measurement audit (VCD re-derivation, cycle model, summaries, README table)
+        run: python3 scripts/audit_measurements.py
+      - name: Recorded Vivado evidence is internally consistent
+        run: |
+          python3 scripts/analyze_vivado.py
+          git diff --exit-code -- results/vivado_summary.md results/vivado_summary.json
+      - name: Real-IP testbench logic and case files (behavioral stand-in, not the AMD IP)
+        run: |
+          python3 scripts/check_ip_tb_logic.py
+          python3 scripts/precheck_ip_cases.py c3264 full1024
+      - name: Four-feature suite (597 cases) equals the recorded XSim results
+        run: |
+          python3 scripts/run_gnn4.py --set all > build/gnn4_all.log || { tail -50 build/gnn4_all.log; exit 1; }
+          tail -1 build/gnn4_all.log
+          python3 scripts/check_gnn4_vs_xsim.py
+      - name: Project page builds and its links resolve
+        run: |
+          python3 scripts/build_site.py
+          python3 scripts/check_site.py
