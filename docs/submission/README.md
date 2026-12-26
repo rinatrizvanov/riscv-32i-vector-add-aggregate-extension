@@ -19,7 +19,8 @@ Check with `shasum -a 256 docs/submission/*.pdf` (Linux: `sha256sum`).
   (8.06×) holds for hub-heavy only.
 * Slide 16, "Test ib FPGA board", should read "Test on FPGA board". As
   everywhere else, no board run has taken place.
-* The slides name the two presenters. The report lists all three team members.
+* The slides name the two presenters. The report's author line is kept as
+  submitted; current project credit is given in the top-level README.
 
 The headline numbers of the report and slides (30 values: cycle counts,
 speedups, hit rates and area deltas) match the committed result files.

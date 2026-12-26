@@ -2,14 +2,15 @@
 
 Custom instructions, a table-value cache and four-feature parallel
 accumulation for a multicycle RV32I-subset CPU. This is a CS391R1 (Computer &
-Memory Architectures) team project by Rohit Mandapati, Rinat Rizvanov and
-Mohammad Habibeh, December 2026.
+Memory Architectures) project by Rinat Rizvanov and Rohit Mandapati,
+December 2026.
 
 **Project page:** <https://rinatrizvanov.github.io/riscv-32i-vector-add-aggregate-extension/>
 · [Final report (PDF)](docs/submission/Final_Project_Report.pdf)
 · [Slides (PDF)](docs/submission/CS391R1_Final_Presentation.pdf)
 · [Evidence map](docs/EVIDENCE.md)
 · [Reproducing](docs/REPRODUCING.md)
+· Summary figures: [single-feature](docs/figures/share_single_feature.png), [four-feature](docs/figures/share_four_feature.png)
 · Original team repository: [rohitmandapati/riscv-32i-vector-add-aggregate-extension](https://github.com/rohitmandapati/riscv-32i-vector-add-aggregate-extension)
 
 > **Evidence status.** All results come from RTL simulation (Verilator and
@@ -26,6 +27,11 @@ up that neighbor's feature, add it. On the original multicycle CPU every
 neighbor costs five instructions, and every instruction fetch shares the one
 AXI4-Lite port with the data reads. For 1,024 neighbors, the best software
 loop issues 5,262 instruction fetches to make 2,048 data reads.
+
+The workloads are **synthetic, graph-inspired aggregation inputs**: index
+streams generated with hub-heavy, power-law, uniform, non-repeating and
+contiguous patterns (`sw/datagen.py`). They are not real graph datasets, and
+the project does not implement a complete GNN application.
 
 ## What was built
 
@@ -44,9 +50,9 @@ four). Their numbers are compared only within each study.
 
 | claim | workload | simulator and memory | baseline | value |
 | --- | --- | --- | --- | --- |
-| instruction fusion, A → B | N = 1,024, any of 5 patterns, seeds 101–103 | Vivado XSim, AMD AXI BRAM IP | unrolled-16 software, original CPU | 19,886 → 4,128 cycles, **4.82×** |
+| instruction fusion, A → B | N = 1,024 synthetic indices, any of 5 patterns, seeds 101–103 | Vivado XSim, AMD AXI BRAM IP | unrolled-16 software, original CPU | 19,886 → 4,128 cycles, **4.82×** |
 | + 64-entry cache, A → C64 | same, **hub-heavy indices** | same | same | 2,467.3 cycles, **8.06×** (power-law 5.71×; uniform 4.85×) |
-| complete four-feature design, A4 → P4 | N = 1,024 × 4 features, READ_DELAY = 0 | Vivado XSim, custom banked memory | unrolled-16 software, original CPU | 44,497 → 4,145 cycles, **10.74×** |
+| complete four-feature design, A4 → P4 | N = 1,024 synthetic indices × 4 features, READ_DELAY = 0 | Vivado XSim, custom banked memory | unrolled-16 software, original CPU | 44,497 → 4,145 cycles, **10.74×** |
 | parallel accumulation only, W4 → P4 | same | same | W4: same wide read, serial adds | 8,241 → 4,145 cycles, **1.99×** (1.50× at READ_DELAY = 2) |
 
 **10.74× vs 1.99×.** A4 → P4 includes everything: 11,415 instructions
@@ -111,6 +117,11 @@ reads, hits and misses are identical. Mean cycles at N = 1,024, seeds 101–103:
 | uniform | 19,887 | 4,129 | 4,125 | 4.82× | 1.00× | 1.01× |
 | nonrepeating | 19,887 | 4,129 | 4,129 | 4.82× | 1.00× | 1.00× |
 | contiguous | 19,887 | 4,129 | 4,129 | 4.82× | 1.00× | 1.00× |
+
+On uniform, non-repeating and contiguous indices the cache gives little or no
+**additional** gain over uncached `redsum` (B → C64 at most 1.01×). The custom
+instruction still improves on the software baseline for every pattern: A → B
+is 4.82×, and A → C64 is 4.82–4.85×.
 
 Hub-heavy hit rates are 57.1% (C16), 75.7% (C32) and 81.1% (C64). Only 16 hub
 nodes exist, but in a direct-mapped cache they collide in the same sets. A
@@ -203,15 +214,14 @@ EXPERIMENT_LOG.md                    frozen protocol, experiments E0–E12, fail
   measurement audit. Rinat ran all 105 Vivado XSim cases with the AMD AXI BRAM
   Controller IP and the CPU-only implementation runs, and analyzed the
   performance and area trade-offs.
-* **Mohammad Habibeh** is a co-author of the final report.
-
 These descriptions follow the final report's contribution statements and the
 git history, which is preserved. This repository is Rinat Rizvanov's fork of
 the original team repository.
 
 ## Limitations
 
-* Synthetic aggregation kernels, not a complete graph neural network.
+* Synthetic graph-inspired aggregation inputs, not real graph datasets or a
+  complete GNN application.
 * Simulation and out-of-context implementation only: no board execution, no
   Fmax, no full-system build with the 1 MiB AMD IP
   (`vivado/synth_system.tcl` has never produced a result).

@@ -63,3 +63,5 @@ jobs:
         run: |
           python3 scripts/build_site.py
           python3 scripts/check_site.py
+      - name: Summary figures regenerate from the recorded data
+        run: python3 scripts/make_share_figures.py --out-dir build/figures

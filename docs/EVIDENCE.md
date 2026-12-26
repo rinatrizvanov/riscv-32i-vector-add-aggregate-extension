@@ -25,7 +25,8 @@ testbench's own readout.
 ## Single-feature study (A, B, C16, C32, C64)
 
 Workload: `sum = Σ table[idx[i]] mod 2^32`, 4,096-entry table, N = 1,024
-indices unless noted. Index patterns: hub-heavy, power-law, uniform,
+indices unless noted. The inputs are synthetic, graph-inspired index streams
+(not real graph datasets) with five patterns: hub-heavy, power-law, uniform,
 non-repeating, contiguous (`sw/datagen.py`). Held-out seeds 101–103 were
 used for reporting. Seeds 1–3 were used only to choose A's unroll factor.
 Baseline A is unrolled-16 scalar software on the unmodified CPU
@@ -36,7 +37,7 @@ Baseline A is unrolled-16 scalar software on the unmodified CPU
 | A → B | 19,886 → 4,128 cycles, **4.82×**, every pattern | XSim, AMD AXI BRAM Controller IP | `results/vivado/ip_{bench,c3264,full1024}.csv` | `1afa7b2` (bench), `3aeb40f` (full1024) |
 | A → C16 / C32 / C64, hub-heavy | 2,958 / 2,578 / 2,467.3 cycles; **6.72× / 7.71× / 8.06×** | same | same | same |
 | A → C64, power-law | 3,480 cycles, **5.71×** | same | same | same |
-| uniform, non-repeating, contiguous | ≤ 1.01× over B | same | same | same |
+| uniform, non-repeating, contiguous | little or no additional gain from the cache: B → C64 ≤ 1.01× (A → C64 still 4.82–4.85×) | same | same | same |
 | instruction fetches A vs B | 5,262 vs 9 (same 1,024 index + 1,024 table reads) | same, and Verilator | same, `results/bench.csv` | as above |
 | hub-heavy hit rate C16 / C32 / C64 | 57.1% / 75.7% / 81.1% | Verilator, behavioral model (`pg078ish`) | `results/bench.csv` | `a11c69d` |
 | real-IP vs behavioral | all 105 cases: cycles = behavioral − 1, every other counter identical | XSim vs Verilator | `results/vivado_summary.md` | — |
@@ -112,4 +113,5 @@ assumed 2 ns I/O / no clock source qualifications. No Fmax, no board run.
 * Full-system implementation with the 1 MiB AMD AXI BRAM IP.
 * Vivado results for the merged controller in the single-feature
   configurations.
-* Real GNN workloads. These are synthetic aggregation kernels.
+* Real graph datasets or complete GNN applications. The inputs are synthetic,
+  graph-inspired aggregation inputs.

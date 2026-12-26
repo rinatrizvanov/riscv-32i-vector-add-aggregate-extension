@@ -40,6 +40,8 @@ ASSETS = {
     "assets/wave_p4_xsim.png": "docs/figures/report_fig6_p4_xsim_waveform.png",
     "assets/wave_B_verilator.png": "results/waveforms/B_redsum_n8.png",
     "assets/wave_C16_verilator.png": "results/waveforms/C16_redsum_n8.png",
+    "assets/share_single_feature.png": "docs/figures/share_single_feature.png",
+    "assets/share_four_feature.png": "docs/figures/share_four_feature.png",
     "style.css": "site/style.css",
     "site.js": "site/site.js",
 }
@@ -329,7 +331,8 @@ def build_page(sf, ff, h, links):
              'unrolled-16 software on the unmodified CPU.'),
         card(f'{h["A_hubC64"]}×', "with a 64-entry table-value cache (A → C64)",
              f'Hub-heavy indices only ({h["A"]} → {h["hub_C64"]} cycles). Power-law: {h["A_plC64"]}×. '
-             'Little or no gain for uniform, non-repeating or contiguous indices. Same simulator, memory and seeds.'),
+             'Uniform, non-repeating and contiguous indices get little or no additional gain from the cache over uncached '
+             'redsum, which is still 4.82× faster than A. Same simulator, memory and seeds.'),
         card(f'{h["A4_P4"]}×', "for the complete four-feature design (A4 → P4)",
              f'{h["A4"]} → {h["P4"]} cycles, N = 1,024, READ_DELAY = 0. Vivado XSim with a custom 128 KiB '
              'four-bank memory (not the AMD IP). Includes instruction fusion, the wide read and parallel adds.'),
@@ -412,7 +415,7 @@ TEMPLATE = """<!DOCTYPE html>
 <p class="lede">Custom instructions, a table-value cache and four-feature parallel accumulation for a
 multicycle RV32I-subset CPU, measured in cycle-accurate RTL simulation and Vivado
 out-of-context implementation.</p>
-<p class="byline">Rohit Mandapati, Rinat Rizvanov, Mohammad Habibeh</p>
+<p class="byline">Rinat Rizvanov and Rohit Mandapati</p>
 <nav class="links" aria-label="Project links">
 <a href="{REPO}">Source code</a>
 <a href="assets/report.pdf">Final report (PDF)</a>
@@ -433,6 +436,7 @@ FPGA board, and no maximum clock frequency is claimed.</p>
 release to EBREAK, including setup and the result stores. Each figure's simulator, memory and baseline are
 listed with it.</p>
 <div class="cards">{cards}</div>
+<p class="small">Summary figures for sharing (PNG): <a href="assets/share_single_feature.png">single-feature</a> · <a href="assets/share_four_feature.png">four-feature</a>.</p>
 </section>
 
 <section class="wrap two" aria-labelledby="what">
@@ -441,6 +445,9 @@ listed with it.</p>
 <p>A graph neural network updates each node using its neighbors. The core step, <em>aggregation</em>,
 is simple: given a list of neighbor IDs, look up each neighbor's feature value in a table and add the
 values together.</p>
+<p>This project studies that kernel on <b>synthetic, graph-inspired inputs</b>: index lists generated with
+hub-heavy, power-law, uniform, non-repeating and contiguous patterns. They are not real graph datasets,
+and the project is not a complete GNN application.</p>
 <pre class="code"><code>sum = 0
 for i in range(N):
     sum += table[indices[i]]     # 32-bit wrap-around</code></pre>
@@ -483,8 +490,8 @@ memories, so their cycle counts and areas are compared only within each study, n
 
 <section class="wrap" aria-labelledby="sf">
 <h2 id="sf">Single-feature results: A / B / C16 / C32 / C64</h2>
-<p class="scope-line">Vivado 2025.1 XSim · AMD AXI BRAM Controller IP · N = 1,024 neighbors, 4,096-entry
-table · mean of held-out seeds 101–103 · baseline A = unrolled-16 software on the unmodified CPU · complete
+<p class="scope-line">Vivado 2025.1 XSim · AMD AXI BRAM Controller IP · synthetic graph-inspired inputs,
+N = 1,024 neighbors, 4,096-entry table · mean of held-out seeds 101–103 · baseline A = unrolled-16 software on the unmodified CPU · complete
 program cycles</p>
 <div class="panels">{sf_panels}</div>
 <p class="legend"><span class="sw base"></span> software baseline on the original CPU
@@ -495,8 +502,9 @@ program cycles</p>
 1,024 table reads; B simply stops fetching instructions ({fetchA} → {fetchB}). That alone gives
 {h_A_B}× at a cost of {h_lut_B}% CPU LUTs.</p>
 <p><b>The cache helps only when neighbors repeat.</b> On hub-heavy indices C16, C32 and C64 reach
-{h_A_hubC16}×, {h_A_hubC32}× and {h_A_hubC64}× over A. Uniform, non-repeating and contiguous indices
-gain little or nothing. Even with only 16 hub nodes, a 16-entry direct-mapped cache hits just
+{h_A_hubC16}×, {h_A_hubC32}× and {h_A_hubC64}× over A. On uniform, non-repeating and contiguous indices the
+cache adds little or no <em>additional</em> gain over uncached <code>redsum</code> (B → C64 at most 1.01×),
+although every configuration is still about {h_A_B}× faster than the software baseline. Even with only 16 hub nodes, a 16-entry direct-mapped cache hits just
 {h_hit_hub_C16}% of the time because hub IDs collide in the same sets. The lookup happens on the
 index read, so a miss costs nothing extra and a hit saves the table read.</p>
 </div>
@@ -514,8 +522,8 @@ same case because the measurement windows differ by one start-up cycle; all othe
 
 <section class="wrap" aria-labelledby="ff">
 <h2 id="ff">Four-feature results: A4 / S4 / W4 / P4</h2>
-<p class="scope-line">Vivado 2025.1 XSim · custom 128 KiB banked memory (all four configs) · N = 1,024
-neighbors, four 32-bit features each · cache disabled · every pattern and seed gives identical cycles ·
+<p class="scope-line">Vivado 2025.1 XSim · custom 128 KiB banked memory (all four configs) · synthetic
+graph-inspired inputs, N = 1,024 neighbors, four 32-bit features each · cache disabled · every pattern and seed gives identical cycles ·
 complete program cycles</p>
 <div class="panels two-p">{ff_panels}</div>
 <p class="legend"><span class="sw base"></span> software baseline on the original CPU
@@ -639,8 +647,6 @@ instructions and the direct-mapped table-value cache (C16/C32/C64). Built the Ve
 behavioral memory model, the benchmark programs and generators, the regression and mutation tests and the
 measurement audit. Ran all {n_ip} Vivado XSim cases with the AMD AXI BRAM Controller IP and the CPU-only
 implementation runs for all five configurations, and analyzed the performance and area trade-offs.</dd>
-<dt>Mohammad Habibeh</dt>
-<dd>Co-author of the final report.</dd>
 </dl>
 <p class="small">Contributions as stated in the final report and the repository history. This page is
 maintained in Rinat Rizvanov's fork of the {upstream_link}.</p>
@@ -648,7 +654,7 @@ maintained in Rinat Rizvanov's fork of the {upstream_link}.</p>
 <div>
 <h2 id="limits">Limitations</h2>
 <ul>
-<li>Synthetic aggregation kernels, not a complete graph neural network.</li>
+<li>Synthetic graph-inspired aggregation inputs, not real graph datasets or a complete GNN application.</li>
 <li>Simulation and out-of-context implementation only: no board execution, no Fmax, no full-system build
 with the 1 MiB AMD BRAM IP.</li>
 <li>Hand-written assembly; the CPU lacks JAL/JALR and several other RV32I instructions.</li>
